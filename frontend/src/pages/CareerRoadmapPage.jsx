@@ -310,7 +310,7 @@ export default function CareerRoadmapPage() {
       ) : (
         <>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <Card className="border-primary-100 bg-gradient-to-r from-primary-50 via-white to-secondary-50 p-5 sm:p-6">
+            <Card className="border-primary-100 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-5 sm:p-6">
               <div className="flex items-start gap-4">
                 <div className="rounded-2xl bg-white p-3 text-primary-600 shadow-sm"><Flag size={22} /></div>
                 <div className="min-w-0">
@@ -330,7 +330,7 @@ export default function CareerRoadmapPage() {
           </div>
 
           {continueCourse && (
-            <Card className="flex flex-col gap-4 border-primary-100 bg-gradient-to-r from-primary-50 to-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <Card className="flex flex-col gap-4 border-primary-100 bg-gradient-to-r from-slate-900 to-indigo-950 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div className="flex items-start gap-3">
                 <div className="rounded-xl bg-white p-3 text-primary-600 shadow-sm"><BookOpen size={20} /></div>
                 <div>
