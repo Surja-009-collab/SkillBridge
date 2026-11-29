@@ -9,7 +9,7 @@ import { generateResumeSuggestions } from '../services/aiService';
 import { analyzeResume, uploadResume } from '../services/resumeService';
 import { buildAnalysis } from '../utils/buildAnalysis';
 
-const INVALID_RESUME_MESSAGE = "This document doesn't appear to be a resume. Please upload your resume in PDF or DOCX format. Make sure it includes information such as your education, skills, experience, projects, or career summary.";
+const INVALID_RESUME_MESSAGE = "We couldn't confidently identify this document as a resume. Please make sure your PDF or DOCX has readable text and includes information such as education, skills, experience, projects, or a career summary.";
 
 export default function UploadResumePage() {
   const navigate = useNavigate();
@@ -48,6 +48,10 @@ export default function UploadResumePage() {
       window.clearTimeout(validationTimer);
       if (!response.data?.isResume || !response.data?.resume?.id) {
         setStage('invalid');
+        setValidationDetails({
+          validationScore: response.data?.validationScore,
+          detectedSections: Array.isArray(response.data?.detectedSections) ? response.data.detectedSections : [],
+        });
         setError(INVALID_RESUME_MESSAGE);
         return null;
       }
@@ -65,9 +69,13 @@ export default function UploadResumePage() {
       setValidatedResume(null);
       if (err.response?.status === 422) {
         setStage('invalid');
-        setError(err.response.data?.errorCode === 'TEXT_EXTRACTION_FAILED'
-          ? err.response.data.message
-          : INVALID_RESUME_MESSAGE);
+        const responseData = err.response.data || {};
+        const textExtractionFailed = responseData.errorCode === 'TEXT_EXTRACTION_FAILED';
+        setValidationDetails(textExtractionFailed ? null : {
+          validationScore: responseData.validationScore,
+          detectedSections: Array.isArray(responseData.detectedSections) ? responseData.detectedSections : [],
+        });
+        setError(textExtractionFailed ? responseData.message : INVALID_RESUME_MESSAGE);
       } else if (err.response?.status === 413) {
         setStage('error');
         setError('This file is larger than 10MB. Please choose a smaller file.');
@@ -243,7 +251,15 @@ export default function UploadResumePage() {
               {stage === 'invalid' && (
                 <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700" role="alert">
                   <AlertCircle size={18} className="mt-0.5 shrink-0" />
-                  <p>{error || INVALID_RESUME_MESSAGE}</p>
+                  <div>
+                    <p>{error || INVALID_RESUME_MESSAGE}</p>
+                    {validationDetails && (
+                      <p className="mt-2 text-xs text-rose-600">
+                        Text check: {Number.isFinite(validationDetails.validationScore) ? `${validationDetails.validationScore}/100` : 'inconclusive'}.
+                        {' '}Detected: {validationDetails.detectedSections.length ? validationDetails.detectedSections.join(', ') : 'no clear resume sections'}.
+                      </p>
+                    )}
+                  </div>
                 </div>
               )}
 

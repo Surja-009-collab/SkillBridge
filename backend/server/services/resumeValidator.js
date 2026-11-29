@@ -86,7 +86,12 @@ export function validateResumeText(text = '') {
   else if (wordCount > resumeValidationConfig.maximumWordCount) score -= 10;
   if (structuredLines < 4) score -= 10;
 
-  const documentHeading = normalized.slice(0, 600);
+  const documentHeading = content
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .join('\n');
   const invalidDocumentMatch = resumeValidationConfig.invalidDocumentPatterns
     .find(({ pattern }) => pattern.test(documentHeading));
   if (invalidDocumentMatch) {

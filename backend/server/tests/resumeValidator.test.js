@@ -129,6 +129,19 @@ Question 1: Explain the topic in detail.`);
   assert.ok(result.detectedSections.includes('Assignment'));
 });
 
+test('does not reject a resume for mentioning a research paper in a project description', () => {
+  const result = validateResumeText(`Rashmi Sharma
+rashmi.sharma@example.com | +91 98765 43210
+Education
+Bachelor of Science, North University, 2024
+Skills
+Research, data analysis, writing
+Projects
+Reviewed a research paper on community health data, summarized its findings, and presented recommendations to a student project group.`);
+
+  assert.equal(result.isResume, true);
+});
+
 test('rejects project reports, marksheets, certificates, and research papers', () => {
   const documents = [
     'Project Report: Student Name, Education, Skills, Project, Results and Conclusion. This report explains the system design and methodology for the course project.',
