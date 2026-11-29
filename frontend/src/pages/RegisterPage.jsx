@@ -64,7 +64,11 @@ export default function RegisterPage() {
       toast.success('Verification code sent to your email.');
       navigate(`/verify-email?email=${encodeURIComponent(registration.email || values.email)}`);
     } catch (err) {
-      const message = err?.response?.data?.message || err?.message || 'Registration failed';
+      const message = err?.code === 'ECONNABORTED' || err?.code === 'ETIMEDOUT'
+        ? 'The server is taking longer than expected to wake up. Please wait a moment and try again.'
+        : !err?.response
+          ? 'We could not reach the account service. Check your connection and try again.'
+          : err.response.data?.message || 'Registration failed. Please try again.';
       setServerError(message);
       if (message.toLowerCase().includes('email already')) {
         setError('email', { message: 'This email is already registered. Try signing in.' });
@@ -244,13 +248,13 @@ export default function RegisterPage() {
               {errors.terms && <p className="text-xs text-rose-500">{errors.terms.message}</p>}
 
               {serverError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                <div role="alert" aria-live="polite" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
                   {serverError}
                 </div>
               )}
 
               <Button type="submit" fullWidth loading={isSubmitting} size="lg" className="auth-submit mt-1">
-                {isSubmitting ? 'Creating account...' : 'Create Account'}
+                {isSubmitting ? 'Creating account... this may take a moment' : 'Create Account'}
               </Button>
             </form>
 

@@ -1,8 +1,18 @@
 import axios from 'axios';
 
+const apiOrigin = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '');
+
+if (!apiOrigin && import.meta.env.DEV) {
+  console.warn('[api] VITE_API_URL is not set; using /api/v1 through the Vite development proxy.');
+}
+
+if (!apiOrigin && import.meta.env.PROD) {
+  console.error('[api] VITE_API_URL is not set in this production build; API requests will use this site origin instead of the backend.');
+}
+
 const apiClient = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL || ''}/api/v1`,
-  timeout: 15000,
+  baseURL: apiOrigin ? `${apiOrigin}/api/v1` : '/api/v1',
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },
