@@ -74,6 +74,17 @@ export const uploadResume = async (req, res, next) => {
     }
 
     const validation = validateResumeText(extractedText);
+    console.info(`[resume-upload] extractedTextLength=${extractedText.length} matchedKeywords=${JSON.stringify(validation.matchedKeywords)}`);
+    if (validation.wordCount < 10) {
+      removeUploadedFile();
+      return res.status(422).json({
+        success: false,
+        isResume: false,
+        errorCode: 'TEXT_EXTRACTION_FAILED',
+        message: "We couldn't extract text from this document. It may be scanned or image-based. Please upload a text-based PDF or DOCX.",
+      });
+    }
+
     if (!validation.isResume) {
       removeUploadedFile();
       return res.status(422).json({
@@ -81,6 +92,7 @@ export const uploadResume = async (req, res, next) => {
         isResume: false,
         validationScore: validation.validationScore,
         detectedSections: validation.detectedSections,
+        matchedKeywords: validation.matchedKeywords,
         message: "This document doesn't appear to be a resume.",
       });
     }

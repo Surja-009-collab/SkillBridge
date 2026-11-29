@@ -3,9 +3,9 @@ export const resumeValidationConfig = {
     valid: 70,
     possible: 40,
   },
-  minimumWordCount: 60,
+  minimumWordCount: 51,
   maximumWordCount: 12000,
-  minimumDetectedSections: 4,
+  minimumDetectedSections: 3,
   sectionWeights: {
     contact: 15,
     education: 15,

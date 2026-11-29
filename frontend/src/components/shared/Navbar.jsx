@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, Zap } from 'lucide-react';
+import { ArrowRight, Menu, X, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -7,8 +7,9 @@ import { cn } from '../../utils/helpers';
 import Button from '../ui/Button';
 
 const navLinks = [
-  { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
+  { to: '/', label: 'Home', type: 'route' },
+
+  { to: '/about', label: 'About', type: 'route' },
 ];
 
 export default function Navbar() {
@@ -31,118 +32,117 @@ export default function Navbar() {
     setMobileOpen(false);
   };
 
+  const navLinkClass = (isActive = false) => cn(
+    'rounded-xl px-3 py-2 text-sm font-medium transition duration-200',
+    isDarkPage
+      ? isActive
+        ? 'bg-white/[0.07] text-white'
+        : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
+      : isActive
+        ? 'text-primary-600 bg-primary-50'
+        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+  );
+
   return (
     <header className={cn(
-      'fixed top-0 left-0 right-0 z-40 transition-all duration-300',
+      'fixed inset-x-0 top-0 z-40 border-b transition-all duration-300',
       scrolled
         ? isDarkPage
-          ? 'bg-[#0B0F19]/90 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-black/10'
+          ? 'border-white/[0.08] bg-[#09090B]/90 shadow-[0_12px_35px_rgba(0,0,0,0.2)] backdrop-blur-xl'
           : 'bg-white/90 backdrop-blur-xl border-b border-slate-200/60 shadow-sm'
         : isDarkPage
-          ? 'bg-[#0B0F19]/95 backdrop-blur-xl border-b border-white/10'
+          ? 'border-white/[0.06] bg-[#09090B]/70 backdrop-blur-xl'
           : 'bg-transparent'
     )}>
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-600 to-secondary-600 flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
-              <Zap size={16} className="text-white" />
+        <div className="flex h-16 items-center justify-between">
+          <Link to="/" aria-label="SkillBridge home" className="group flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 to-indigo-600 shadow-[0_5px_20px_rgba(124,58,237,0.25)] transition duration-300 group-hover:shadow-[0_7px_26px_rgba(124,58,237,0.42)]">
+              <Zap size={17} className="text-white" />
             </div>
-            <span className={cn('font-bold text-lg', isDarkPage ? 'text-white' : 'text-slate-900')}>
-              Skill<span className="gradient-text">Bridge</span>
+            <span className={cn('text-[1.05rem] font-semibold tracking-[-0.035em]', isDarkPage ? 'text-white' : 'text-slate-900')}>
+              Skill<span className={isDarkPage ? 'bg-gradient-to-r from-violet-300 to-cyan-200 bg-clip-text text-transparent' : 'gradient-text'}>Bridge</span>
             </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden items-center gap-1 md:flex">
             {navLinks.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) => cn(
-                  'px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200',
-                  isDarkPage
-                    ? isActive
-                      ? 'text-indigo-300 bg-indigo-400/10'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5'
-                    : isActive
-                      ? 'text-primary-600 bg-primary-50'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                )}
-              >
-                {link.label}
-              </NavLink>
+              link.type === 'anchor'
+                ? (
+                  <a key={link.to} href={link.to} className={navLinkClass()}>
+                    {link.label}
+                  </a>
+                )
+                : (
+                  <NavLink key={link.to} to={link.to} end={link.to === '/'} className={({ isActive }) => navLinkClass(isActive)}>
+                    {link.label}
+                  </NavLink>
+                )
             ))}
           </div>
 
-          {/* Right side */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden items-center gap-2.5 md:flex">
             {user ? (
-              <div className="flex items-center gap-3">
-                <Link to="/dashboard" className={cn('rounded-lg px-3.5 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-primary-400', isDarkPage ? 'text-slate-300 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')}>Dashboard</Link>
-                <Button variant="ghost" size="sm" onClick={handleLogout}>Sign Out</Button>
+              <div className="flex items-center gap-2">
+                <Link to="/dashboard" className={cn('rounded-xl px-3.5 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300', isDarkPage ? 'text-slate-300 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')}>Dashboard</Link>
+                <Button variant="ghost" size="sm" onClick={handleLogout} className={isDarkPage ? 'text-slate-300 hover:bg-white/5 hover:text-white' : ''}>Sign out</Button>
               </div>
             ) : (
               <>
-                <Link to="/signin" className={cn('rounded-lg px-3.5 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-primary-400', isDarkPage ? 'text-slate-300 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')}>Sign In</Link>
-                <Link to="/register" className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-primary-600 to-secondary-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2">Sign Up Free</Link>
+                <Link to="/signin" className={cn('rounded-xl px-3.5 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300', isDarkPage ? 'text-slate-300 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')}>Sign in</Link>
+                <Link to="/register" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_22px_rgba(124,58,237,0.24)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(124,58,237,0.4)] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]">
+                  Get started <ArrowRight size={14} />
+                </Link>
               </>
             )}
           </div>
 
-          {/* Mobile Hamburger */}
           <button
-            className={cn('md:hidden p-2 rounded-lg transition-colors', isDarkPage ? 'text-slate-300 hover:bg-white/5' : 'text-slate-600 hover:bg-slate-100')}
+            type="button"
+            className={cn('rounded-xl p-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 md:hidden', isDarkPage ? 'text-slate-300 hover:bg-white/5' : 'text-slate-600 hover:bg-slate-100')}
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className={cn('md:hidden border-b overflow-hidden', isDarkPage ? 'bg-[#111827] border-white/10' : 'bg-white border-slate-200')}
+            id="mobile-navigation"
+            className={cn('overflow-hidden border-t md:hidden', isDarkPage ? 'border-white/[0.07] bg-[#0d0d12]/95 backdrop-blur-2xl' : 'border-slate-200 bg-white')}
           >
-            <div className="px-4 py-3 space-y-1">
+            <div className="space-y-1 px-4 py-3">
               {navLinks.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.to === '/'}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) => cn(
-                    'block px-3 py-2.5 rounded-xl text-sm font-medium transition-colors',
-                    isDarkPage
-                      ? isActive
-                        ? 'text-indigo-300 bg-indigo-400/10'
-                        : 'text-slate-300 hover:bg-white/5'
-                      : isActive
-                        ? 'text-primary-600 bg-primary-50'
-                        : 'text-slate-600 hover:bg-slate-50'
-                  )}
-                >
-                  {link.label}
-                </NavLink>
+                link.type === 'anchor'
+                  ? (
+                    <a key={link.to} href={link.to} onClick={() => setMobileOpen(false)} className={cn('block', navLinkClass())}>
+                      {link.label}
+                    </a>
+                  )
+                  : (
+                    <NavLink key={link.to} to={link.to} end={link.to === '/'} onClick={() => setMobileOpen(false)} className={({ isActive }) => cn('block', navLinkClass(isActive))}>
+                      {link.label}
+                    </NavLink>
+                  )
               ))}
-              <div className={cn('pt-3 flex flex-col gap-2 border-t', isDarkPage ? 'border-white/10' : 'border-slate-100')}>
+              <div className={cn('mt-3 flex flex-col gap-2 border-t pt-3', isDarkPage ? 'border-white/[0.08]' : 'border-slate-100')}>
                 {user ? (
                   <>
-                    <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-primary-600 to-secondary-600 px-4 py-2.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2">Dashboard</Link>
+                    <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">Dashboard</Link>
                     <Button variant="outline" fullWidth onClick={() => { handleLogout(); setMobileOpen(false); }}>Sign Out</Button>
                   </>
                 ) : (
                   <>
-                    <Link to="/signin" onClick={() => setMobileOpen(false)} className={cn('inline-flex w-full items-center justify-center rounded-lg border px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary-400', isDarkPage ? 'border-white/10 text-slate-200' : 'border-slate-200 text-slate-700')}>Sign In</Link>
-                    <Link to="/register" onClick={() => setMobileOpen(false)} className="inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-primary-600 to-secondary-600 px-4 py-2.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2">Sign Up Free</Link>
+                    <Link to="/signin" onClick={() => setMobileOpen(false)} className={cn('inline-flex w-full items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300', isDarkPage ? 'border-white/10 text-slate-200 hover:bg-white/[0.04]' : 'border-slate-200 text-slate-700')}>Sign in</Link>
+                    <Link to="/register" onClick={() => setMobileOpen(false)} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">Get started <ArrowRight size={15} /></Link>
                   </>
                 )}
               </div>

@@ -4,3 +4,4 @@ node_modules/
 .npm-cache/
 backend/server/uploads/*
 dist/
+build/

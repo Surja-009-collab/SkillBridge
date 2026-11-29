@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { resumeValidationConfig } from '../config/resumeValidation.js';
-import { extractResumeText } from '../services/resumeParser.js';
+import { extractResumeText, normalizeExtractedText } from '../services/resumeParser.js';
 import { validateResumeText } from '../services/resumeValidator.js';
 
 const fresherResume = `Asha Patel
@@ -46,6 +46,45 @@ test('accepts a fresher resume without prior employment or professional links', 
   assert.ok(result.detectedSections.includes('Education'));
   assert.ok(result.detectedSections.includes('Skills'));
   assert.ok(!result.detectedSections.includes('Professional Links'));
+});
+
+test('accepts a structured resume without specific action-verb wording', () => {
+  const result = validateResumeText(`Samira Noor
+samira.noor@example.com | +1 415 555 0198
+Profile
+Organized accounting professional with a background in monthly reports and reconciliations. Seeking a role supporting finance operations and accurate records.
+Education
+Bachelor of Accounting, North University, 2022
+Skills
+Accounts payable, Excel, financial reporting, reconciliation, budgeting
+Experience
+Finance Assistant, North Company, 2022-2025
+Monthly close, invoice processing, supplier accounts, expense records, budget tracking.
+Projects
+Budget analysis, year-end reporting, vendor account review, cash flow forecast.`);
+
+  assert.equal(result.isResume, true);
+  assert.equal(result.signals.professionalWording, false);
+});
+
+test('accepts a short resume when at least three resume indicators are found case-insensitively', () => {
+  const result = validateResumeText('B.TECH graduate | EDUCATION: North College | SKILLS: Java | Internship: 2024');
+
+  assert.equal(result.isResume, true);
+  assert.deepEqual(result.matchedKeywords, ['education', 'skills', 'experience']);
+});
+
+test('accepts readable text over 50 words when it has few resume indicators', () => {
+  const readableText = Array(51).fill('Readable content').join(' ');
+
+  assert.equal(validateResumeText(readableText).isResume, true);
+});
+
+test('normalizes extracted text whitespace and line endings', () => {
+  assert.equal(
+    normalizeExtractedText('  Name\u00a0 Here  \r\n  Skills\t\tJava\u200b\n\n\nExperience  '),
+    'Name Here\nSkills Java\n\nExperience',
+  );
 });
 
 test('accepts resumes from non-IT career fields', () => {
@@ -105,7 +144,7 @@ test('rejects project reports, marksheets, certificates, and research papers', (
 
 test('rejects empty and text-poor documents', () => {
   assert.equal(validateResumeText('').isResume, false);
-  assert.equal(validateResumeText('Education Skills Project').isResume, false);
+  assert.equal(validateResumeText('Education Skills').isResume, false);
 });
 
 test('rejects files with invalid PDF and DOCX signatures before parsing', async (t) => {
@@ -124,4 +163,6 @@ test('rejects files with invalid PDF and DOCX signatures before parsing', async 
 test('validation thresholds remain configurable in one configuration module', () => {
   assert.equal(resumeValidationConfig.thresholds.valid, 70);
   assert.equal(resumeValidationConfig.thresholds.possible, 40);
+  assert.equal(resumeValidationConfig.minimumWordCount, 51);
+  assert.equal(resumeValidationConfig.minimumDetectedSections, 3);
 });

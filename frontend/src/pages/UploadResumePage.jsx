@@ -65,7 +65,9 @@ export default function UploadResumePage() {
       setValidatedResume(null);
       if (err.response?.status === 422) {
         setStage('invalid');
-        setError(INVALID_RESUME_MESSAGE);
+        setError(err.response.data?.errorCode === 'TEXT_EXTRACTION_FAILED'
+          ? err.response.data.message
+          : INVALID_RESUME_MESSAGE);
       } else if (err.response?.status === 413) {
         setStage('error');
         setError('This file is larger than 10MB. Please choose a smaller file.');

@@ -18,16 +18,37 @@ const contactPatterns = {
   portfolio: /\b(?:portfolio|personal website|https?:\/\/[A-Z0-9.-]+\.[A-Z]{2,}(?:\/[^\s]*)?)/i,
 };
 
+const resumeIndicators = {
+  education: /\b(?:education|university|college|b\.?\s?tech|bachelor(?:'s)?|degree|academic background)\b/i,
+  skills: /\b(?:skills?|technical skills|competencies|proficiencies)\b/i,
+  experience: /\b(?:experience|employment|work history|internships?|work)\b/i,
+  projects: /\bprojects?\b/i,
+  summary: /\b(?:summary|objective|profile|career objective)\b/i,
+  certifications: /\bcertifications?|achievements?|training\b/i,
+  email: /(?:\bemail\b|@)/i,
+  phone: contactPatterns.phone,
+  linkedin: contactPatterns.linkedin,
+  github: contactPatterns.github,
+};
+
 const countWords = (text) => text.match(/[\p{L}\p{N}][\p{L}\p{N}'’+#.-]*/gu)?.length || 0;
 
 export function validateResumeText(text = '') {
-  const content = String(text || '').replace(/\r/g, '\n').replace(/[ \t]+/g, ' ');
+  const content = String(text || '')
+    .replace(/\0/g, '')
+    .replace(/\u00a0/g, ' ')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+/g, ' ');
   const normalized = content.trim();
   const wordCount = countWords(normalized);
   const detectedSections = [];
   const signals = {};
   const weights = resumeValidationConfig.sectionWeights;
   let score = 0;
+  const matchedKeywords = Object.entries(resumeIndicators)
+    .filter(([, pattern]) => pattern.test(normalized))
+    .map(([keyword]) => keyword);
 
   const email = contactPatterns.email.test(normalized);
   const phone = contactPatterns.phone.test(normalized);
@@ -76,21 +97,18 @@ export function validateResumeText(text = '') {
     signals.nonResumeDocument = false;
   }
 
-  const sectionCount = ['education', 'skills', 'experience', 'projects', 'summary', 'certifications', 'resumeIndicator']
-    .filter((key) => signals[key]).length;
-  const hasMultipleResumeSections = sectionCount >= resumeValidationConfig.minimumDetectedSections;
+  signals.matchedKeywords = matchedKeywords;
+  const hasEnoughIndicators = matchedKeywords.length >= resumeValidationConfig.minimumDetectedSections;
+  const hasSufficientReadableText = wordCount >= resumeValidationConfig.minimumWordCount;
   const clearlyNonResume = Boolean(invalidDocumentMatch) && (!signals.resumeIndicator || wordCount < 180);
-  const meetsStructuralChecks = normalized.length > 0
-    && wordCount >= resumeValidationConfig.minimumWordCount
-    && hasMultipleResumeSections
-    && professionalWording;
+  const meetsStructuralChecks = normalized.length > 0 && (hasEnoughIndicators || hasSufficientReadableText);
   const rawScore = Math.max(0, Math.min(100, score));
   const validationScore = clearlyNonResume
     ? Math.min(resumeValidationConfig.thresholds.possible - 1, rawScore)
     : !meetsStructuralChecks && rawScore >= resumeValidationConfig.thresholds.valid
       ? resumeValidationConfig.thresholds.valid - 1
       : rawScore;
-  const valid = validationScore >= resumeValidationConfig.thresholds.valid && meetsStructuralChecks && !clearlyNonResume;
+  const valid = meetsStructuralChecks && !clearlyNonResume;
   const status = valid
     ? 'VALID_RESUME'
     : validationScore >= resumeValidationConfig.thresholds.possible
@@ -103,6 +121,7 @@ export function validateResumeText(text = '') {
     confidence: Number((valid ? validationScore / 100 : Math.max(0.5, 1 - validationScore / 100)).toFixed(2)),
     validationScore,
     detectedSections: [...new Set(detectedSections)],
+    matchedKeywords,
     signals,
     wordCount,
   };

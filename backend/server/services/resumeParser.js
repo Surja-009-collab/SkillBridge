@@ -3,7 +3,18 @@ import mammoth from 'mammoth';
 import pdfParse from 'pdf-parse';
 import { careerRoles } from '../../../shared/careerRoles.mjs';
 
-const normalizeText = (text = '') => text.replace(/\s+/g, ' ').trim();
+export const normalizeExtractedText = (text = '') => String(text)
+  .replace(/\0/g, '')
+  .replace(/\u00a0/g, ' ')
+  .replace(/[\u200B-\u200D\uFEFF]/g, '')
+  .replace(/\r\n?/g, '\n')
+  .replace(/[ \t]+\n/g, '\n')
+  .replace(/\n[ \t]+/g, '\n')
+  .replace(/[ \t]{2,}/g, ' ')
+  .replace(/\n{3,}/g, '\n\n')
+  .trim();
+
+const normalizeText = (text = '') => normalizeExtractedText(text).replace(/\s+/g, ' ').trim();
 
 const extractEmail = (text) => {
   const match = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
@@ -49,7 +60,7 @@ export const extractResumeText = async (filePath) => {
       throw new Error('The uploaded file is not a readable PDF.');
     }
     const pdfData = await pdfParse(fileBuffer);
-    return pdfData.text || '';
+    return normalizeExtractedText(pdfData.text || '');
   }
 
   if (extension === '.docx') {
@@ -57,7 +68,7 @@ export const extractResumeText = async (filePath) => {
       throw new Error('The uploaded file is not a readable DOCX document.');
     }
     const docxData = await mammoth.extractRawText({ buffer: fileBuffer });
-    return docxData.value || '';
+    return normalizeExtractedText(docxData.value || '');
   }
 
   throw new Error('Only PDF and DOCX files are allowed.');
