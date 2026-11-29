@@ -1,0 +1,47 @@
+export const dashboardData = {
+  stats: {
+    atsScore: 82,
+    resumeStrength: 76,
+    careerMatch: 89,
+    interviewReadiness: 71,
+    profileViews: 234,
+    applications: 18,
+    savedJobs: 12,
+    completedCourses: 7,
+  },
+  activityData: [
+    { month: 'Jan', applications: 4, interviews: 1 },
+    { month: 'Feb', applications: 6, interviews: 2 },
+    { month: 'Mar', applications: 3, interviews: 1 },
+    { month: 'Apr', applications: 8, interviews: 3 },
+    { month: 'May', applications: 12, interviews: 4 },
+    { month: 'Jun', applications: 9, interviews: 5 },
+    { month: 'Jul', applications: 18, interviews: 7 },
+  ],
+  skillProgress: [
+    { skill: 'React', level: 88, color: '#6366f1' },
+    { skill: 'Node.js', level: 75, color: '#7c3aed' },
+    { skill: 'TypeScript', level: 70, color: '#10b981' },
+    { skill: 'AWS', level: 55, color: '#f59e0b' },
+    { skill: 'Docker', level: 60, color: '#f43f5e' },
+    { skill: 'SQL', level: 80, color: '#94a3b8' },
+  ],
+  recentActivity: [
+    { id: 1, type: 'resume', action: 'Uploaded new resume', time: '2 hours ago', icon: 'upload' },
+    { id: 2, type: 'job', action: 'Applied to Senior Dev at Stripe', time: '5 hours ago', icon: 'briefcase' },
+    { id: 3, type: 'interview', action: 'Completed React interview prep', time: '1 day ago', icon: 'mic' },
+    { id: 4, type: 'course', action: 'Finished AWS Fundamentals course', time: '2 days ago', icon: 'book' },
+    { id: 5, type: 'match', action: 'New job match: Staff Engineer at Vercel', time: '3 days ago', icon: 'star' },
+  ],
+  recommendedJobs: [
+    { id: 1, title: 'Senior Frontend Engineer', company: 'Vercel', location: 'Remote', salary: '$150k–$200k', match: 94, logo: 'V' },
+    { id: 2, title: 'Full Stack Developer', company: 'Stripe', location: 'San Francisco, CA', salary: '$140k–$180k', match: 89, logo: 'S' },
+    { id: 3, title: 'React Developer', company: 'Linear', location: 'Remote', salary: '$120k–$160k', match: 86, logo: 'L' },
+  ],
+  missingSkills: ['GraphQL', 'Kubernetes', 'Redis', 'System Design', 'CI/CD Pipelines'],
+  learningProgress: [
+    { course: 'System Design Interview', progress: 65, total: 12, completed: 8 },
+    { course: 'AWS Solutions Architect', progress: 40, total: 20, completed: 8 },
+    { course: 'Advanced TypeScript', progress: 80, total: 10, completed: 8 },
+  ],
+};

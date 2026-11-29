@@ -1,0 +1,16 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.6.2
+2 info using node@v24.11.1
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\Surja Bist\Downloads\skillbridge1\skillbridge1\.npmrc
+5 silly config load:file:C:\Users\Surja Bist\.npmrc
+6 silly config load:file:C:\Users\Surja Bist\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm exec eslint src/pages/HomePage.jsx src/pages/AboutPage.jsx src/layouts/PublicLayout.jsx src/components/shared/Navbar.jsx src/components/shared/SiteModal.jsx
+8 verbose argv "exec" "--" "eslint" "src/pages/HomePage.jsx" "src/pages/AboutPage.jsx" "src/layouts/PublicLayout.jsx" "src/components/shared/Navbar.jsx" "src/components/shared/SiteModal.jsx"
+9 verbose logfile logs-max:10 dir:C:\Users\Surja Bist\Downloads\skillbridge1\skillbridge1\.npm-cache\_logs\2026-11-28T16_21_57_645Z-
+10 verbose logfile C:\Users\Surja Bist\Downloads\skillbridge1\skillbridge1\.npm-cache\_logs\2026-11-28T16_21_57_645Z-debug-0.log
+11 silly logfile start cleaning logs, removing 4 files
+12 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+13 silly logfile done cleaning log files
+14 http fetch GET https://registry.npmjs.org/eslint attempt 1 failed with ECONNRESET
+15 http fetch GET https://registry.npmjs.org/eslint attempt 2 failed with ECONNRESET
